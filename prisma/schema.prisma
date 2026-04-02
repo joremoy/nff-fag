@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("user") // "admin" or "user"
+  createdAt    DateTime @default(now())
+}
+
+model Clip {
+  id           String   @id @default(uuid())
+  title        String
+  description  String   @default("")
+  videoPath    String
+  thumbnailPath String?
+  category     String   // taklinger, dogso_spa, straffespark, hands, offside, management, samarbeid, laws_of_the_game
+  league       String   // eliteserien, obos, toppserien, 1div_kvinner, 2div_menn
+  round        Int
+  matchId      String?  // kampnummer from NFF
+  homeTeam     String?
+  awayTeam     String?
+  matchDate    String?
+  venue        String?
+  uploadedAt   DateTime @default(now())
+  uploadedBy   String
+  conclusion   Conclusion?
+}
+
+model Conclusion {
+  id              String @id @default(uuid())
+  clipId          String @unique
+  clip            Clip   @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  technicalDecision String // e.g. "play_on", "indirect_fk", "direct_fk", "penalty"
+  severity        String? // e.g. "no_offence", "careless", "reckless", "borderline", "sfp_vc"
+  correctDecision Boolean @default(true) // Was the on-field decision correct?
+  explanation     String  @default("")
+  createdAt       DateTime @default(now())
+}
